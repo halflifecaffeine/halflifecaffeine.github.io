@@ -7,7 +7,7 @@ import CaffeineChart from '../../components/dashboard/CaffeineChart';
 import WelcomeJumbotron from '../../components/layout/WelcomeJumbotron';
 import IntakeForm from '../../components/intake/IntakeForm';
 import SlideoutPanel from '../../components/common/layout/SlideoutPanel';
-import { computeLevels, CaffeineEvent } from '../../engine/caffeineCalculator';
+import { computeLevels, CaffeineEvent, TimeSeriesData } from '../../engine/caffeineCalculator';
 import { Drink, CaffeineIntake } from '../../types';
 import drinksData from '../../data/drinks.json'; // Import default drinks
 
@@ -16,7 +16,7 @@ const UPDATE_INTERVAL = 3000; // Changed to 3 seconds for testing
 
 const HomePage: React.FC = () => {
   const { state, addCaffeineIntake, lastIntakeTimestamp } = useAppContext();
-  const [caffeineData, setCaffeineData] = useState<any[]>([]);
+  const [caffeineData, setCaffeineData] = useState<TimeSeriesData[]>([]);
   const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
   const [lastUpdateTime, setLastUpdateTime] = useState<Date>(new Date());
   const [currentTime, setCurrentTime] = useState<Date>(new Date()); // Track current time for chart

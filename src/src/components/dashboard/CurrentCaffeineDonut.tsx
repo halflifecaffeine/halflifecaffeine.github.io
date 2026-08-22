@@ -1,5 +1,6 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Label, Tooltip, Sector } from 'recharts';
+import { PieSectorDataItem } from 'recharts/types/polar/Pie';
 import { useTheme } from '../../hooks/useTheme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock } from '@fortawesome/free-solid-svg-icons';
@@ -18,6 +19,25 @@ interface CustomLabelProps {
   };
   currentLevel: number;
 }
+
+interface ChartSegment {
+  name: string;
+  value: number;
+  range: string;
+  fill: string;
+  description?: string;
+}
+
+interface DonutTooltipPayload {
+  payload: ChartSegment;
+}
+
+interface DonutTooltipProps {
+  active?: boolean;
+  payload?: DonutTooltipPayload[];
+}
+
+type IndexedPieSectorDataItem = PieSectorDataItem & { index: number };
 
 // Custom label component for the center of the donut
 const CustomLabel: React.FC<CustomLabelProps> = ({ viewBox, currentLevel }) => {
@@ -51,7 +71,7 @@ const CustomLabel: React.FC<CustomLabelProps> = ({ viewBox, currentLevel }) => {
 };
 
 // Custom active shape for hover effect
-const renderActiveShape = (props: any) => {
+const renderActiveShape = (props: PieSectorDataItem) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
 
   return (
@@ -60,7 +80,7 @@ const renderActiveShape = (props: any) => {
         cx={cx}
         cy={cy}
         innerRadius={innerRadius}
-        outerRadius={outerRadius + 5}
+        outerRadius={(Number(outerRadius) || 0) + 5}
         startAngle={startAngle}
         endAngle={endAngle}
         fill={fill}
@@ -70,7 +90,7 @@ const renderActiveShape = (props: any) => {
 };
 
 // Custom tooltip
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload }: DonutTooltipProps) => {
   const [theme] = useTheme();
   const isDarkMode = theme === 'dark';
 
@@ -112,7 +132,7 @@ const CurrentCaffeineDonut: React.FC<CurrentCaffeineDonutProps> = ({
   };
 
   // Create data for the donut chart
-  const createChartData = () => {
+  const createChartData = (): ChartSegment[] => {
     const MAX_SCALE = 500; // Maximum value for the chart
 
     return [
@@ -172,7 +192,7 @@ const CurrentCaffeineDonut: React.FC<CurrentCaffeineDonutProps> = ({
 
   const [activeIndex, setActiveIndex] = React.useState<number | undefined>(undefined);
 
-  const onPieEnter = (_: any, index: number) => {
+  const onPieEnter = (_: PieSectorDataItem, index: number) => {
     setActiveIndex(index);
   };
 
@@ -203,8 +223,10 @@ const CurrentCaffeineDonut: React.FC<CurrentCaffeineDonutProps> = ({
               endAngle={-180}
               onMouseEnter={onPieEnter}
               onMouseLeave={onPieLeave}
-              activeIndex={activeIndex}
-              activeShape={renderActiveShape}
+              shape={(props: PieSectorDataItem) => {
+                const sectorProps = props as IndexedPieSectorDataItem;
+                return sectorProps.index === activeIndex ? renderActiveShape(props) : <Sector {...props} />;
+              }}
             >
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.fill} />

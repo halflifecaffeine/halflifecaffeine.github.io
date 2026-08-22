@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Form, InputGroup, Row, Col } from "react-bootstrap";
-import Select, { components, OptionProps, SingleValueProps, SingleValue } from "react-select";
+import Select, { components, OptionProps, SingleValueProps, SingleValue, StylesConfig } from "react-select";
 import { validateVolumeInput } from "../../utils/validators";
 import { formatDateTimeForInput, getCurrentDateTimeForInput, parseInputToISOString } from "../../utils/dateUtils";
 import { v4 as uuidv4 } from "uuid";
@@ -99,7 +99,6 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   intake, 
   drinks, 
   onSave, 
-  onCancel: _, // Renamed to underscore to indicate it's intentionally unused
   isClone = false, // Default to false if not provided
   id // Optional form ID for accessibility and form submission targeting
 }) => {
@@ -164,16 +163,10 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   // Initialize form with existing data when editing or cloning
   useEffect(() => {
     if (intake) {
-      let drinkValue = '';
-      
       // Determine the correct value format based on the drink type
-      if ('id' in intake.drink && intake.drink.user_entered) {
-        // It's a custom drink
-        drinkValue = `custom|${intake.drink.id}`;
-      } else {
-        // It's a standard drink
-        drinkValue = `standard|${intake.drink.brand}|${intake.drink.product}`;
-      }
+      const drinkValue = 'id' in intake.drink && intake.drink.user_entered
+        ? `custom|${intake.drink.id}`
+        : `standard|${intake.drink.brand}|${intake.drink.product}`;
       
       // Set the selected drink value
       setSelectedDrink(drinkValue);
@@ -304,8 +297,8 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   };
 
   // Custom styles for the React Select component to match Bootstrap's form control and respect current theme
-  const customStyles = {
-    control: (provided: any, state: any) => ({
+  const customStyles: StylesConfig<DrinkOption, false> = {
+    control: (provided, state) => ({
       ...provided,
       backgroundColor: theme === 'dark' ? 'var(--dark-mode-bg)' : '#fff',
       borderColor: errors.drink 
@@ -324,11 +317,11 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
           : theme === 'dark' ? 'var(--dark-mode-border)' : 'var(--brand-secondary)'
       }
     }),
-    menu: (provided: any) => ({
+    menu: (provided) => ({
       ...provided,
       backgroundColor: theme === 'dark' ? 'var(--dark-mode-card-bg)' : '#fff',
     }),
-    option: (provided: any, state: any) => ({
+    option: (provided, state) => ({
       ...provided,
       backgroundColor: state.isSelected 
         ? 'var(--brand-secondary)'
@@ -344,23 +337,23 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
           : theme === 'dark' ? 'var(--dark-mode-container-bg)' : '#f8f9fa',
       }
     }),
-    singleValue: (provided: any) => ({
+    singleValue: (provided) => ({
       ...provided,
       color: theme === 'dark' ? 'var(--dark-mode-text)' : '#212529',
     }),
-    input: (provided: any) => ({
+    input: (provided) => ({
       ...provided,
       color: theme === 'dark' ? 'var(--dark-mode-text)' : '#212529',
     }),
-    placeholder: (provided: any) => ({
+    placeholder: (provided) => ({
       ...provided,
       color: theme === 'dark' ? 'var(--dark-mode-secondary-text)' : '#6c757d',
     }),
-    indicatorSeparator: (provided: any) => ({
+    indicatorSeparator: (provided) => ({
       ...provided,
       backgroundColor: theme === 'dark' ? 'var(--dark-mode-border)' : '#ced4da'
     }),
-    dropdownIndicator: (provided: any) => ({
+    dropdownIndicator: (provided) => ({
       ...provided,
       color: theme === 'dark' ? 'var(--dark-mode-secondary-text)' : '#6c757d',
       '&:hover': {

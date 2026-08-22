@@ -19,8 +19,6 @@ interface DeleteConfirmationProps {
  */
 const DeleteConfirmation: React.FC<DeleteConfirmationProps> = ({ 
   show,
-  onHide,
-  onConfirm,
   title = "Confirm Deletion",
   message, // Keep message prop for backward compatibility
   description = "Are you sure you want to delete this item?",

@@ -1,4 +1,4 @@
-import { faCheckCircle, faExclamationTriangle, faHeartCrack, faHeartPulse, faSkullCrossbones } from '@fortawesome/free-solid-svg-icons';
+import { faCheckCircle, faExclamationTriangle, faHeartCrack, faHeartPulse } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React from 'react';
 import { Card, Row, Col, Badge, ProgressBar } from 'react-bootstrap';

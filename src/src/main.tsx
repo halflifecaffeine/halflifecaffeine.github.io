@@ -11,7 +11,6 @@ import UpdateNotification from './components/common/displays/UpdateNotification.
  */
 const Root: React.FC = () => {
   const [needRefresh, setNeedRefresh] = useState(false);
-  const [offlineReady, setOfflineReady] = useState(false);
   const [updateSW, setUpdateSW] = useState<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
@@ -21,7 +20,6 @@ const Root: React.FC = () => {
         setNeedRefresh(true);
       },
       onOfflineReady() {
-        setOfflineReady(true);
         console.log('App ready to work offline');
       }
     });
@@ -33,7 +31,7 @@ const Root: React.FC = () => {
   const handleUpdateAccept = () => {
     if (updateSW) {
       // This initiates the update process and will reload the page
-      updateSW(true);
+      updateSW();
     }
   };
 

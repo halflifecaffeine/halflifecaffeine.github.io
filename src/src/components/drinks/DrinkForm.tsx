@@ -3,7 +3,7 @@
  * Used in modals or slide-out panels for drink management
  */
 import React, { useState, useEffect } from 'react';
-import { Form, Button, Row, Col } from 'react-bootstrap';
+import { Form, Row, Col } from 'react-bootstrap';
 import { CustomDrink } from '../../types';
 import { v4 as uuidv4 } from 'uuid';
 import { useAppContext } from '../../contexts/AppContext';
@@ -21,10 +21,9 @@ interface DrinkFormProps {
 const DrinkForm: React.FC<DrinkFormProps> = ({
   drink,
   onSave,
-  onCancel,
   isClone = false
 }) => {
-  const { theme } = useAppContext(); // Get current theme
+  useAppContext();
   
   // Form state
   const [product, setProduct] = useState<string>('');

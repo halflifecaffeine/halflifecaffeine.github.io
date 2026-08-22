@@ -10,6 +10,7 @@ import {
   ReferenceLine,
   Label
 } from 'recharts';
+import type { TooltipContentProps, TooltipValueType } from 'recharts';
 import { TimeSeriesData, calculateRemainingCaffeine } from '../../engine/caffeineCalculator';
 import CurrentCaffeineDonut from './CurrentCaffeineDonut';
 import CaffeineHealthInfo from './CaffeineHealthInfo';
@@ -27,18 +28,8 @@ interface CaffeineChartProps {
   includeFutureIntakes?: boolean; // Whether to include future caffeine intakes
 }
 
-// Define interfaces for tooltip payload
-interface TooltipPayload {
-  value: number | null;
-  dataKey: string;
-}
-
 // Define custom tooltip props
-interface CustomTooltipProps {
-  active?: boolean;
-  payload?: TooltipPayload[];
-  label?: string | number;
-}
+type CustomTooltipProps = TooltipContentProps<TooltipValueType, string | number>;
 
 // Define zoom levels in hours (how many hours before and after "now")
 type ZoomLevel = {
@@ -67,7 +58,6 @@ const generateZoomLevels = (): ZoomLevel[] => {
 
 const ZOOM_LEVELS: ZoomLevel[] = generateZoomLevels();
 
-const ONE_DAY_MS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const MOBILE_BREAKPOINT = 768; // Bootstrap md breakpoint
 
 /**
@@ -152,8 +142,7 @@ const CaffeineChart: React.FC<CaffeineChartProps> = ({
 
   // Format time labels for the chart
   const getNowLabel = useCallback(() => `${labels.now}: ${formatCurrentTime(now)}`, [labels.now, formatCurrentTime, now]);
-  //const getSleepLabel = useCallback((sleepStart: Date) => `${labels.sleepTime}: ${formatCurrentTime(sleepStart)}`, [labels.sleepTime, formatCurrentTime]);
-  const getSleepLabel = useCallback(() => 'Bedtime', [labels.now, formatCurrentTime, now]);
+  const getSleepLabel = useCallback((sleepStart: Date) => `${labels.sleepTime}: ${formatCurrentTime(sleepStart)}`, [labels.sleepTime, formatCurrentTime]);
 
   // Get current caffeine level (most recent data point not in the future)
   const currentCaffeineLevel = useMemo(() => {
@@ -392,10 +381,12 @@ const CaffeineChart: React.FC<CaffeineChartProps> = ({
   const CustomTooltip = useCallback(({ active, payload, label }: CustomTooltipProps) => {
     if (active && payload && payload.length) {
       // Find the payload item that has a non-null value
-      const dataPoint = payload.find((p: TooltipPayload) => p.value !== null);
+      const dataPoint = payload.find((p) => p.value !== null);
       if (!dataPoint) return null;
       
       const caffeine = dataPoint.value;
+      if (typeof caffeine !== 'number') return null;
+
       const isProjected = dataPoint.dataKey === 'projectedLevel';
       const isFuture = dataPoint.dataKey === 'futureLevel';
       
@@ -527,13 +518,7 @@ const CaffeineChart: React.FC<CaffeineChartProps> = ({
                       tick={{ fontSize: 9 }}
                       width={25}
                     />
-                    <RechartsTooltip 
-                      content={(props: any) => CustomTooltip({
-                        active: props.active,
-                        payload: props.payload,
-                        label: props.label
-                      })} 
-                    />
+                    <RechartsTooltip content={CustomTooltip} />
                     
                     {/* Day boundary markers with clear positioning below time labels */}
                     {dayBoundaries.map((day, index) => (

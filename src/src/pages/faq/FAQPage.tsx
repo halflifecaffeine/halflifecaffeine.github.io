@@ -1,6 +1,6 @@
-import { faExclamationTriangle, faGavel, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faExclamationTriangle, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Container, Card, Alert, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Accordion } from 'react-bootstrap';

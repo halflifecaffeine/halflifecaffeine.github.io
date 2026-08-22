@@ -2,7 +2,7 @@
  * Validation utilities for Half-Life Caffeine Tracker
  */
 
-import { VolumeUnit, CaffeineIntake, Drink, UserPreferences } from '../types';
+import { VolumeUnit } from '../types';
 
 /**
  * Check if a string is a valid time in HH:MM format
@@ -139,7 +139,7 @@ export const isValidDatetime = (datetimeString: string): boolean => {
  * @param preferences The preferences object to validate
  * @returns Object with validation result and error message
  */
-export const validatePreferencesData = (preferences: any): { isValid: boolean; error?: string } => {
+export const validatePreferencesData = (preferences: unknown): { isValid: boolean; error?: string } => {
   if (!preferences || typeof preferences !== 'object') {
     return {
       isValid: false,
@@ -147,22 +147,24 @@ export const validatePreferencesData = (preferences: any): { isValid: boolean; e
     };
   }
 
+  const preferencesRecord = preferences as Record<string, unknown>;
+
   // Validate theme
-  if ('theme' in preferences) {
+  if ('theme' in preferencesRecord) {
     const validThemes = ['auto', 'light', 'dark'];
-    if (!validThemes.includes(preferences.theme)) {
+    if (typeof preferencesRecord.theme !== 'string' || !validThemes.includes(preferencesRecord.theme)) {
       return {
         isValid: false,
-        error: `Invalid theme: "${preferences.theme}". Expected one of: ${validThemes.join(', ')}`
+        error: `Invalid theme: "${String(preferencesRecord.theme)}". Expected one of: ${validThemes.join(', ')}`
       };
     }
   }
 
   // Validate halfLifeHours
-  if ('halfLifeHours' in preferences) {
-    if (typeof preferences.halfLifeHours !== 'number' || 
-        preferences.halfLifeHours < 1 || 
-        preferences.halfLifeHours > 24) {
+  if ('halfLifeHours' in preferencesRecord) {
+    if (typeof preferencesRecord.halfLifeHours !== 'number' || 
+        preferencesRecord.halfLifeHours < 1 || 
+        preferencesRecord.halfLifeHours > 24) {
       return {
         isValid: false,
         error: 'Invalid halfLifeHours: Expected a number between 1 and 24'
@@ -171,10 +173,10 @@ export const validatePreferencesData = (preferences: any): { isValid: boolean; e
   }
 
   // Validate maxSafeCaffeineLevel
-  if ('maxSafeCaffeineLevel' in preferences) {
-    if (typeof preferences.maxSafeCaffeineLevel !== 'number' || 
-        preferences.maxSafeCaffeineLevel < 0 || 
-        preferences.maxSafeCaffeineLevel > 1000) {
+  if ('maxSafeCaffeineLevel' in preferencesRecord) {
+    if (typeof preferencesRecord.maxSafeCaffeineLevel !== 'number' || 
+        preferencesRecord.maxSafeCaffeineLevel < 0 || 
+        preferencesRecord.maxSafeCaffeineLevel > 1000) {
       return {
         isValid: false,
         error: 'Invalid maxSafeCaffeineLevel: Expected a number between 0 and 1000'
@@ -183,10 +185,10 @@ export const validatePreferencesData = (preferences: any): { isValid: boolean; e
   }
 
   // Validate sleepCaffeineThreshold
-  if ('sleepCaffeineThreshold' in preferences) {
-    if (typeof preferences.sleepCaffeineThreshold !== 'number' || 
-        preferences.sleepCaffeineThreshold < 0 || 
-        preferences.sleepCaffeineThreshold > 500) {
+  if ('sleepCaffeineThreshold' in preferencesRecord) {
+    if (typeof preferencesRecord.sleepCaffeineThreshold !== 'number' || 
+        preferencesRecord.sleepCaffeineThreshold < 0 || 
+        preferencesRecord.sleepCaffeineThreshold > 500) {
       return {
         isValid: false,
         error: 'Invalid sleepCaffeineThreshold: Expected a number between 0 and 500'
@@ -195,11 +197,11 @@ export const validatePreferencesData = (preferences: any): { isValid: boolean; e
   }
 
   // Validate sleepStartHour
-  if ('sleepStartHour' in preferences) {
-    if (typeof preferences.sleepStartHour !== 'number' || 
-        preferences.sleepStartHour < 0 || 
-        preferences.sleepStartHour > 23 ||
-        !Number.isInteger(preferences.sleepStartHour)) {
+  if ('sleepStartHour' in preferencesRecord) {
+    if (typeof preferencesRecord.sleepStartHour !== 'number' || 
+        preferencesRecord.sleepStartHour < 0 || 
+        preferencesRecord.sleepStartHour > 23 ||
+        !Number.isInteger(preferencesRecord.sleepStartHour)) {
       return {
         isValid: false,
         error: 'Invalid sleepStartHour: Expected an integer between 0 and 23'
@@ -215,7 +217,7 @@ export const validatePreferencesData = (preferences: any): { isValid: boolean; e
  * @param data The data object to validate
  * @returns Object with validation result and error message
  */
-export const validateImportData = (data: any): { isValid: boolean; error?: string } => {
+export const validateImportData = (data: unknown): { isValid: boolean; error?: string } => {
   // Check if the data object exists
   if (!data || typeof data !== 'object') {
     return {
@@ -224,8 +226,10 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
     };
   }
 
+  const dataRecord = data as Record<string, unknown>;
+
   // Check for version information (optional but recommended)
-  if (data.version && typeof data.version !== 'string') {
+  if (dataRecord.version && typeof dataRecord.version !== 'string') {
     return {
       isValid: false,
       error: 'Invalid version format: Expected a string'
@@ -233,16 +237,16 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
   }
 
   // Validate preferences if present
-  if ('preferences' in data) {
-    const preferencesValidation = validatePreferencesData(data.preferences);
+  if ('preferences' in dataRecord) {
+    const preferencesValidation = validatePreferencesData(dataRecord.preferences);
     if (!preferencesValidation.isValid) {
       return preferencesValidation;
     }
   }
 
   // Validate caffeine intakes if present
-  if ('caffeineIntakes' in data) {
-    if (!Array.isArray(data.caffeineIntakes)) {
+  if ('caffeineIntakes' in dataRecord) {
+    if (!Array.isArray(dataRecord.caffeineIntakes)) {
       return {
         isValid: false,
         error: 'Invalid caffeineIntakes format: Expected an array'
@@ -250,8 +254,8 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
     }
 
     // Validate each intake
-    for (let i = 0; i < data.caffeineIntakes.length; i++) {
-      const intake = data.caffeineIntakes[i];
+    for (let i = 0; i < dataRecord.caffeineIntakes.length; i++) {
+      const intake = dataRecord.caffeineIntakes[i] as Record<string, unknown>;
       
       // Check for required fields
       if (!intake.id || typeof intake.id !== 'string') {
@@ -261,7 +265,7 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
         };
       }
       
-      if (!intake.datetime || !isValidDatetime(intake.datetime)) {
+      if (typeof intake.datetime !== 'string' || !isValidDatetime(intake.datetime)) {
         return {
           isValid: false,
           error: `Invalid intake at position ${i}: Missing or invalid datetime`
@@ -276,7 +280,7 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
       }
       
       // Validate the drink object within intake
-      const drink = intake.drink;
+      const drink = intake.drink as Record<string, unknown>;
       if (!drink.brand || typeof drink.brand !== 'string' ||
           !drink.product || typeof drink.product !== 'string' ||
           !drink.category || typeof drink.category !== 'string' ||
@@ -317,8 +321,8 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
   }
 
   // Validate custom drinks if present
-  if ('customDrinks' in data) {
-    if (!Array.isArray(data.customDrinks)) {
+  if ('customDrinks' in dataRecord) {
+    if (!Array.isArray(dataRecord.customDrinks)) {
       return {
         isValid: false,
         error: 'Invalid customDrinks format: Expected an array'
@@ -326,8 +330,8 @@ export const validateImportData = (data: any): { isValid: boolean; error?: strin
     }
 
     // Validate each custom drink
-    for (let i = 0; i < data.customDrinks.length; i++) {
-      const drink = data.customDrinks[i];
+    for (let i = 0; i < dataRecord.customDrinks.length; i++) {
+      const drink = dataRecord.customDrinks[i] as Record<string, unknown>;
       
       // Check for required fields
       if (!drink.id || typeof drink.id !== 'string') {

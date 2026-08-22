@@ -1,11 +1,11 @@
-import { CaffeineIntake, UserPreferences } from '../types';
+import { CaffeineIntake } from '../types';
 
 /**
  * Export data as a JSON file
  * @param data The data to export
  * @param filename The filename to save as
  */
-export const exportToJSON = (data: any, filename: string): void => {
+export const exportToJSON = (data: unknown, filename: string): void => {
   // Convert the data to a JSON string with pretty-printing (2 spaces)
   const json = JSON.stringify(data, null, 2);
   

@@ -41,7 +41,7 @@ const IntakeDeleteConfirmation: React.FC<IntakeDeleteConfirmationProps> = ({
   intake
 }) => {
   // Format the intake datetime for readable display
-  const formattedDateTime = formatDisplayDateTime(new Date(intake.datetime));
+  const formattedDateTime = formatDisplayDateTime(intake.datetime);
 
   // Create the footer with standardized buttons
   const footer = (

@@ -11,19 +11,7 @@ import {
 import { CaffeineIntake } from '../../types';
 import { formatVolume } from '../../utils/conversions';
 import { formatDisplayDateTime } from '../../utils/dateUtils';
-import { useAppContext } from '../../contexts/AppContext';
 import { ThemeAwarePagination } from '../common/displays/ThemeAwarePagination';
-
-// Add a style block to override Bootstrap pagination active colors with our brand colors
-const paginationStyle = {
-  '.page-item.active .page-link': {
-    backgroundColor: 'var(--brand-secondary)',
-    borderColor: 'var(--brand-secondary)'
-  },
-  '.page-link:focus': {
-    boxShadow: '0 0 0 0.25rem rgba(42, 116, 134, 0.25)' // lighter version of brand-secondary
-  }
-};
 
 /**
  * Props for IntakeBrowser component
@@ -59,8 +47,6 @@ export const IntakeBrowser: React.FC<IntakeBrowserProps> = ({
   onDeleteIntake,
   onCloneIntake,
 }) => {
-  const { theme } = useAppContext(); // Get current theme
-  
   // UI state
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -88,8 +74,8 @@ export const IntakeBrowser: React.FC<IntakeBrowserProps> = ({
   // Step 2: Sort the filtered intakes
   const sortedIntakes = useMemo(() => {
     return [...filteredIntakes].sort((a, b) => {
-      let result = 0;
-      
+      let result: number;
+
       // Compare based on sort field
       switch (sortField) {
         case 'datetime':

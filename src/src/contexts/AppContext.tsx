@@ -22,7 +22,7 @@ const initialState: AppState = {
 // Create context
 interface AppContextType {
   state: AppState;
-  lastIntakeTimestamp: string | null;
+  lastIntakeTimestamp: number;
   addCaffeineIntake: (intake: CaffeineIntake) => void;
   updateCaffeineIntake: (intake: CaffeineIntake) => void;
   removeCaffeineIntake: (intake: CaffeineIntake) => void;

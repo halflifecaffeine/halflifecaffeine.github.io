@@ -46,17 +46,15 @@ export const WelcomeJumbotron: React.FC<WelcomeJumbotronProps> = ({ onLogIntakeC
             </Button>
           </Col>
           <Col md={4} sm={6}>
-            <Button 
-              as={Link} 
-              to="/drinks" 
-              variant="outline-secondary" 
-              size="lg" 
-              className="w-100"
+            <Link
+              to="/drinks"
+              className="btn btn-outline-secondary btn-lg w-100"
+              role="button"
               aria-label="Browse caffeine drinks database"
             >
               <FontAwesomeIcon icon={faChartLine} className="me-2" />
               Browse Drinks
-            </Button>
+            </Link>
           </Col>
         </Row>
         

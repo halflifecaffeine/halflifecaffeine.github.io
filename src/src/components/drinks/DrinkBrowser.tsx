@@ -6,7 +6,7 @@ import {
   faEdit, faTrash, faCopy, 
   faSort, faSortUp, faSortDown, faGlassWater
 } from '@fortawesome/free-solid-svg-icons';
-import Select from 'react-select';
+import Select, { StylesConfig } from 'react-select';
 import { Drink, CustomDrink } from '../../types';
 import { ThemeAwarePagination } from '../common/displays/ThemeAwarePagination';
 
@@ -16,6 +16,11 @@ const DRINKS_PER_PAGE = 15;
 // Sortable fields for the drinks table
 type SortField = 'product' | 'brand' | 'category' | 'default_size_in_oz' | 'caffeine_mg_per_oz' | 'total_caffeine';
 type SortDirection = 'asc' | 'desc';
+
+interface CategoryOption {
+  value: string | null;
+  label: string;
+}
 
 export interface DrinkBrowserProps {
   drinks: (Drink | CustomDrink)[];
@@ -29,8 +34,7 @@ const DrinkBrowser: React.FC<DrinkBrowserProps> = ({
   drinks,
   onEditDrink,
   onCloneDrink,
-  onDeleteDrink,
-  theme
+  onDeleteDrink
 }) => {
   // UI state
   const [searchTerm, setSearchTerm] = useState('');
@@ -53,7 +57,7 @@ const DrinkBrowser: React.FC<DrinkBrowserProps> = ({
   }, [drinks]);
   
   // Create options for react-select
-  const categoryOptions = useMemo(() => {
+  const categoryOptions = useMemo<CategoryOption[]>(() => {
     return [
       { value: null, label: 'All Categories' },
       ...categories.map(category => ({ value: category, label: category }))
@@ -165,22 +169,22 @@ const DrinkBrowser: React.FC<DrinkBrowserProps> = ({
   }, [searchTerm, categoryFilter]);
 
   // Custom styles for React Select to match current theme
-  const selectStyles = {
-    control: (base: any) => ({
+  const selectStyles: StylesConfig<CategoryOption, false> = {
+    control: (base) => ({
       ...base,
       background: 'var(--bs-body-bg)',
       borderColor: 'var(--bs-border-color)',
-      boxShadow: null,
+      boxShadow: undefined,
       '&:hover': {
         borderColor: 'var(--bs-primary)'
       }
     }),
-    menu: (base: any) => ({
+    menu: (base) => ({
       ...base,
       background: 'var(--bs-body-bg)',
       border: '1px solid var(--bs-border-color)'
     }),
-    option: (base: any, state: any) => ({
+    option: (base, state) => ({
       ...base,
       backgroundColor: state.isFocused 
         ? 'var(--bs-tertiary-bg)'
@@ -192,15 +196,15 @@ const DrinkBrowser: React.FC<DrinkBrowserProps> = ({
         backgroundColor: 'var(--bs-primary)'
       }
     }),
-    singleValue: (base: any) => ({
+    singleValue: (base) => ({
       ...base,
       color: 'var(--bs-body-color)'
     }),
-    input: (base: any) => ({
+    input: (base) => ({
       ...base,
       color: 'var(--bs-body-color)'
     }),
-    placeholder: (base: any) => ({
+    placeholder: (base) => ({
       ...base,
       color: 'var(--bs-secondary-color)'
     })
