@@ -49,10 +49,17 @@ jobs:
         working-directory: ./src
         run: npm ci
       
+      - name: Lint
+        working-directory: ./src
+        run: npm run lint
+
+      - name: Test with coverage
+        working-directory: ./src
+        run: npm run test:coverage
+
       - name: Build application
         working-directory: ./src
-        # Skip TypeScript type checking during build for now
-        run: npx vite build
+        run: npm run build
       
       - name: Setup Pages
         uses: actions/configure-pages@v6
